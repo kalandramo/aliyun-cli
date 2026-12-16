@@ -16,6 +16,16 @@
 
 该工具把参数交给当前阿里云 CLI 进程执行，因此静态命令、动态 OpenAPI 产品/API、已安装插件及当前 CLI 配置均沿用原有行为。MCP 客户端应把每个参数作为数组中的单独字符串传入；API 参数使用 CLI 原有的 `--参数名` 形式。
 
+需要通过 HTTP 连接时，使用 Streamable HTTP 传输：
+
+```sh
+aliyun utils mcp stream --host 0.0.0.0 --port 8080
+```
+
+Docker 镜像默认以该模式监听容器的 8080 端口；使用 `docker run -p 8080:8080` 发布端口。需要远程访问时，应在部署环境配置访问控制和认证参数。
+
+Kubernetes 部署步骤见[在 Kubernetes 中部署阿里云 CLI MCP 服务](mcp-kubernetes.md)。
+
 MCP 代理通过一个本地入口暴露已发现的阿里云 API MCP Server，默认使用 MCP OAuth。添加 `--skip-mcp-oauth` 可使用 CLI 配置中的凭据进行认证。
 
 使用公开命令路径启动：

@@ -18,5 +18,6 @@ RUN --mount=type=cache,target=/go/pkg/mod \
 
 FROM m.daocloud.io/gcr.io/distroless/static-debian12:nonroot
 COPY --from=builder /out/aliyun /usr/local/bin/aliyun
+EXPOSE 8080
 ENTRYPOINT ["/usr/local/bin/aliyun"]
-CMD ["utils", "mcp", "start"]
+CMD ["utils", "mcp", "stream", "--host", "0.0.0.0", "--port", "8080"]

@@ -1,8 +1,8 @@
 version: "3"
 
-# 发布 tag 与容器镜像 tag 一一对应。IMAGE_REPO 可由环境变量覆盖。
+# 发布 tag 与容器镜像 tag 一一对应。
 vars:
-  IMAGE_REPO: '{{.IMAGE_REPO | default "registry.example.com/aliyun-cli"}}'
+  IMAGE_REPO: 'msc-prd-ci-harbor.was.ink/digital-infra-ci-prd/infraverse'
 
 tasks:
   tag:
@@ -12,7 +12,7 @@ tasks:
       - '{{if eq OS "windows"}}powershell -NoProfile -ExecutionPolicy Bypass -File scripts/git-version.ps1 tag {{.CLI_ARGS}}{{else}}sh scripts/git-version.sh tag {{.CLI_ARGS}}{{end}}'
 
   docker:
-    desc: 按当前 git tag 构建并推送 Docker 镜像（IMAGE_REPO 可通过环境变量设置）
+    desc: 按当前 git tag 构建并推送镜像到私有 Harbor 仓库
     vars:
       IMAGE_TAG:
         sh: '{{if eq OS "windows"}}powershell -NoProfile -ExecutionPolicy Bypass -File scripts/git-version.ps1{{else}}sh scripts/git-version.sh{{end}}'

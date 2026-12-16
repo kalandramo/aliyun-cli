@@ -4,6 +4,26 @@
 
 ## MCP proxy
 
+## Run the Alibaba Cloud CLI as an MCP server
+
+`aliyun utils mcp start` starts a local MCP server over stdio. For Streamable HTTP, run:
+
+```sh
+aliyun utils mcp stream --host 0.0.0.0 --port 8080
+```
+
+The server exposes the `aliyun___mcp_cli` tool. Its `command-json` input is a JSON object with a `command` array containing CLI arguments. For example:
+
+```json
+{
+  "command": ["ecs", "DescribeRegions", "--region-id", "cn-hangzhou"]
+}
+```
+
+The tool passes the arguments to the existing CLI command router. Static commands, dynamic OpenAPI commands, and installed plugins use the CLI's existing credential and argument handling. Pass each CLI argument as a separate array item.
+
+The Docker image starts Streamable HTTP on port 8080. Publish the port with `docker run -p 8080:8080`. For Kubernetes instructions, see [Deploy the Alibaba Cloud CLI MCP server on Kubernetes](mcp-kubernetes.md).
+
 The MCP proxy exposes discovered Alibaba Cloud API MCP servers through one local endpoint. It uses MCP OAuth by default. Add `--skip-mcp-oauth` to authenticate with credentials from your CLI configuration.
 
 Start it with the public command path:
