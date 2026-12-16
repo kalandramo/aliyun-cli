@@ -27,9 +27,10 @@ kubectl create secret generic aliyun-credentials \
   --namespace aliyun-cli \
   --from-literal=ALIBABA_CLOUD_ACCESS_KEY_ID='<AK ID>' \
   --from-literal=ALIBABA_CLOUD_ACCESS_KEY_SECRET='<AK secret>' \
-  --from-literal=ALIBABA_CLOUD_REGION_ID='cn-hangzhou' \
   --from-literal=MCP_AUTH_TOKEN='<long-random-token>'
 ```
+
+`ALIBABA_CLOUD_REGION_ID` is an optional default region; AK/SK authentication does not require it. Pass the region required by an API in the MCP tool call. To set a default for calls that omit an explicit region, you can optionally add `ALIBABA_CLOUD_REGION_ID` to the Secret.
 
 Do not commit real credentials to Git. Kubernetes Secrets are Base64 encoded by default, which is not encryption. Restrict Secret access with RBAC and enable encryption at rest for Secrets. Grant the RAM identity only the API permissions required by your MCP tools.
 

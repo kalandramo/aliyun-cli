@@ -27,9 +27,10 @@ kubectl create secret generic aliyun-credentials \
   --namespace aliyun-cli \
   --from-literal=ALIBABA_CLOUD_ACCESS_KEY_ID='<AK ID>' \
   --from-literal=ALIBABA_CLOUD_ACCESS_KEY_SECRET='<AK secret>' \
-  --from-literal=ALIBABA_CLOUD_REGION_ID='cn-hangzhou' \
   --from-literal=MCP_AUTH_TOKEN='<long-random-token>'
 ```
+
+`ALIBABA_CLOUD_REGION_ID` 是可选的默认地域配置，不是 AK/SK 认证所必需的。需要地域的 API 可在 MCP 工具调用中传入对应地域参数；如果希望为未显式指定地域的调用设置默认值，可额外把 `ALIBABA_CLOUD_REGION_ID` 加入 Secret。
 
 不要把真实凭据写进 Git 管理的 YAML。Kubernetes Secret 默认使用 Base64 编码，不等同于加密。请限制 Secret 的 RBAC 读取权限，并为集群配置 Secret 静态加密。AK 所属 RAM 身份只授予 MCP 工具需要的 API 权限。
 
