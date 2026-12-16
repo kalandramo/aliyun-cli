@@ -71,6 +71,14 @@ var (
 )
 
 func Main(args []string) {
+	if len(args) > 0 && args[0] == "__mcp_cli" {
+		runMCPCLIInvocation(args[1:])
+		return
+	}
+	if len(args) >= 2 && args[0] == "utils" && args[1] == "mcp" {
+		runMCPCommand(args[2:])
+		return
+	}
 	stdout := newStdoutWriter()
 	stderr := newStderrWriter()
 	if len(args) > 0 && args[0] == updatecheck.WorkerCommand {

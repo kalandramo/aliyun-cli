@@ -4,6 +4,18 @@
 
 ## MCP 代理
 
+## 将阿里云 CLI 作为 MCP 服务
+
+`aliyun utils mcp start` 通过 stdio 启动本地 MCP 服务。MCP 提供 `aliyun___mcp_cli` 工具，输入 `command-json` 为 JSON 对象，`command` 是 CLI 参数数组。例如调用 ECS 查询接口：
+
+```json
+{
+  "command": ["ecs", "DescribeRegions", "--region-id", "cn-hangzhou"]
+}
+```
+
+该工具把参数交给当前阿里云 CLI 进程执行，因此静态命令、动态 OpenAPI 产品/API、已安装插件及当前 CLI 配置均沿用原有行为。MCP 客户端应把每个参数作为数组中的单独字符串传入；API 参数使用 CLI 原有的 `--参数名` 形式。
+
 MCP 代理通过一个本地入口暴露已发现的阿里云 API MCP Server，默认使用 MCP OAuth。添加 `--skip-mcp-oauth` 可使用 CLI 配置中的凭据进行认证。
 
 使用公开命令路径启动：

@@ -1,0 +1,9 @@
+.git
+.github
+out/
+releases/
+coverage*
+*.test
+*.exe
+.gocache/
+bundledmeta/.generated/
