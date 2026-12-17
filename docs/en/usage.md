@@ -100,9 +100,9 @@ When `--force` is used, these options should normally be provided explicitly:
 
 Use `--header X-foo=bar` repeatedly to add custom HTTP headers. Use `--secure` to force HTTPS. `--skip-secure-verify` disables certificate verification and is not recommended.
 
-## Fill parameters from a JSON file
+## Fill parameters from a JSON file or inline JSON
 
-`--cli-input-json` supplies product API parameters from a single JSON object instead of a long command line. Keys use the parameter spelling of the command style you call: PascalCase for traditional commands, kebab-case for kebab-case and installed-plugin commands.
+`--cli-input-json` supplies product API parameters from a JSON file or inline JSON object instead of a long command line. Inline JSON is useful for MCP calls; local CLI commands can continue using a file path. Keys use the parameter spelling of the command style you call: PascalCase for traditional commands, kebab-case for kebab-case and installed-plugin commands.
 
 ```sh
 cat > create-deployment-set.json <<'EOF'
@@ -144,7 +144,7 @@ Rules:
 - Explicit command line parameters override file values regardless of argument order. A parameter cannot be passed twice.
 - `RegionId` is a legacy-only key. On traditional PascalCase commands it behaves like `--RegionId` and also selects the request region; an explicit `--RegionId` or `--region` on the command line wins. Kebab-case and plugin commands reject a `RegionId` key: pass the API's own region parameter under its kebab-case name (for example `biz-region-id`) and use `--region` for the endpoint/signing region.
 - Kebab-case and plugin commands also reject names reserved by the engine (for example `--pager`/`--all-pages`, `--no-stream`, `--waiter`, and `--output`), so a file value is never expanded into a global option; pass such options on the command line.
-- A missing file, invalid JSON, a non-object root, a key ending in `-FILE`, an invalid key name, or a key that collides with a global flag exits non-zero; the error names the file and parameter but never echoes file contents.
+- A missing file, invalid JSON, a non-object root, a key ending in `-FILE`, an invalid key name, or a key that collides with a global flag exits non-zero; the error names the file or “inline JSON” and parameter but never echoes JSON contents.
 - Only product API commands accept the flag. Local commands such as `configure`, `help`, and `version` reject it.
 - The override and validation rules are the same on traditional PascalCase, kebab-case, and installed-plugin commands; only the parameter spelling follows the command style. The plugin or engine never receives `--cli-input-json` itself, even when the file contributes no parameters.
 

@@ -115,7 +115,7 @@ func addOpenAPIMCPCommands(root *cobra.Command, metadata fs.FS) (int, error) {
 				Short: description,
 				RunE:  func(*cobra.Command, []string) error { return nil },
 			}
-			apiCmd.Flags().String("cli-input-json", "", "JSON object containing API parameters")
+			apiCmd.Flags().String("cli-input-json", "", "Inline JSON object or path to a JSON file containing API parameters")
 			productCmd.AddCommand(apiCmd)
 			count++
 		}

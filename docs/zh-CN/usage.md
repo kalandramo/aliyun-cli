@@ -100,9 +100,9 @@ aliyun newproduct SomeAction \
 
 可以重复使用 `--header X-foo=bar` 添加自定义 HTTP Header。`--secure` 强制使用 HTTPS。`--skip-secure-verify` 会关闭证书校验，不建议使用。
 
-## 从 JSON 文件传入参数
+## 从 JSON 文件或内嵌 JSON 传入参数
 
-`--cli-input-json` 从一个 JSON 对象整体提供产品 API 参数，避免逐项拼长命令。键名使用所调命令风格的参数写法：传统大驼峰命令用大驼峰，短横线命令和已安装插件命令用短横线。
+`--cli-input-json` 从 JSON 文件或内嵌 JSON 对象整体提供产品 API 参数，避免逐项拼长命令。内嵌 JSON 适合 MCP 调用；本地命令也可继续使用文件路径。键名使用所调命令风格的参数写法：传统大驼峰命令用大驼峰，短横线命令和已安装插件命令用短横线。
 
 ```sh
 cat > create-deployment-set.json <<'EOF'
@@ -144,7 +144,7 @@ aliyun ecs create-deployment-set --region cn-hangzhou --cli-input-json create-de
 - 命令行显式参数优先于文件值，与参数出现顺序无关。同一参数不能重复传入。
 - `RegionId` 仅适用于传统大驼峰命令：在那里等价于命令行 `--RegionId`，同时决定请求地域；命令行给出 `--RegionId` 或 `--region` 时以命令行为准。短横线命令和插件命令会拒绝 `RegionId` 键，请改用该 API 自身地域参数的短横线名称（如 `biz-region-id`），接入点/签名地域用 `--region` 指定。
 - 短横线命令和插件命令还会拒绝引擎保留的全局 flag 名（例如 `--pager`/`--all-pages`、`--no-stream`、`--waiter`、`--output`），文件值不会被展开成全局选项；这类选项请在命令行直接传入。
-- 文件不存在、JSON 非法、根节点不是对象、键名以 `-FILE` 结尾、键名形状非法或与全局 flag 重名时返回非零退出码；错误信息包含文件路径和参数名，不回显文件内容。
+- 文件不存在、JSON 非法、根节点不是对象、键名以 `-FILE` 结尾、键名形状非法或与全局 flag 重名时返回非零退出码；错误信息包含文件路径或“inline JSON”及参数名，不回显 JSON 内容。
 - 只适用于产品 API 命令。`configure`、`help`、`version` 等本地命令使用该 flag 会报错。
 - 传统大驼峰、短横线和已安装插件命令的覆盖与校验规则一致，只有参数拼写随命令风格；即使文件没有可展开参数，插件或引擎也不会收到 `--cli-input-json` 本身。
 

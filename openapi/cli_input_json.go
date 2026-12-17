@@ -68,7 +68,8 @@ func (e *cliInputJSONError) Unwrap() error { return e.Err }
 // kebab-case names, and plugin flags keep working.
 var cliInputJSONKeyPattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*$`)
 
-// readCliInputJSONPairs parses and validates the assigned --cli-input-json file.
+// readCliInputJSONPairs parses and validates the assigned --cli-input-json file
+// or inline object.
 // legacy selects the PascalCase route, where RegionId is also a root flag.
 // It returns nil pairs when the flag is not assigned.
 func readCliInputJSONPairs(ctx *cli.Context, legacy bool) ([]cliInputJSONPair, error) {
@@ -85,8 +86,12 @@ func readCliInputJSONPairs(ctx *cli.Context, legacy bool) ([]cliInputJSONPair, e
 	if err != nil {
 		return nil, err
 	}
+	errorPath := path
+	if isInlineCliInputJSON(path) {
+		errorPath = "inline JSON"
+	}
 	for _, pair := range pairs {
-		if err := validateCliInputJSONKey(ctx, pair.Name, path, legacy); err != nil {
+		if err := validateCliInputJSONKey(ctx, pair.Name, errorPath, legacy); err != nil {
 			return nil, err
 		}
 	}
@@ -94,22 +99,26 @@ func readCliInputJSONPairs(ctx *cli.Context, legacy bool) ([]cliInputJSONPair, e
 }
 
 // parseCliInputJSONFile reads a flat JSON object of parameter name to scalar
-// value. Numbers keep their original literal so large integers do not lose
-// precision on their way to the request.
+// value from a file or an inline JSON object. Numbers keep their original
+// literal so large integers do not lose precision on their way to the request.
 func parseCliInputJSONFile(path string) ([]cliInputJSONPair, error) {
-	data, err := os.ReadFile(path)
+	data, err := cliInputJSONData(path)
 	if err != nil {
-		return nil, &cliInputJSONError{Path: path, Reason: "cannot read parameters file", Err: err}
+		return nil, err
+	}
+	errorPath := path
+	if isInlineCliInputJSON(path) {
+		errorPath = "inline JSON"
 	}
 	dec := json.NewDecoder(bytes.NewReader(data))
 	dec.UseNumber()
 
 	tok, err := dec.Token()
 	if err != nil {
-		return nil, &cliInputJSONError{Path: path, Reason: "invalid JSON", Err: err}
+		return nil, &cliInputJSONError{Path: errorPath, Reason: "invalid JSON", Err: err}
 	}
 	if delim, isDelim := tok.(json.Delim); !isDelim || delim != '{' {
-		return nil, &cliInputJSONError{Path: path, Reason: "root must be a JSON object mapping parameter names to values"}
+		return nil, &cliInputJSONError{Path: errorPath, Reason: "root must be a JSON object mapping parameter names to values"}
 	}
 
 	pairs := make([]cliInputJSONPair, 0, 8)
@@ -117,17 +126,17 @@ func parseCliInputJSONFile(path string) ([]cliInputJSONPair, error) {
 	for dec.More() {
 		keyTok, err := dec.Token()
 		if err != nil {
-			return nil, &cliInputJSONError{Path: path, Reason: "invalid JSON", Err: err}
+			return nil, &cliInputJSONError{Path: errorPath, Reason: "invalid JSON", Err: err}
 		}
 		key, _ := keyTok.(string)
 		if key == "" {
-			return nil, &cliInputJSONError{Path: path, Reason: "parameter names must not be empty"}
+			return nil, &cliInputJSONError{Path: errorPath, Reason: "parameter names must not be empty"}
 		}
 		var raw json.RawMessage
 		if err := dec.Decode(&raw); err != nil {
-			return nil, &cliInputJSONError{Path: path, Key: key, Reason: "invalid JSON", Err: err}
+			return nil, &cliInputJSONError{Path: errorPath, Key: key, Reason: "invalid JSON", Err: err}
 		}
-		value, err := cliInputJSONScalar(path, key, raw)
+		value, err := cliInputJSONScalar(errorPath, key, raw)
 		if err != nil {
 			return nil, err
 		}
@@ -140,12 +149,32 @@ func parseCliInputJSONFile(path string) ([]cliInputJSONPair, error) {
 		pairs = append(pairs, cliInputJSONPair{Name: key, Value: value})
 	}
 	if _, err := dec.Token(); err != nil {
-		return nil, &cliInputJSONError{Path: path, Reason: "invalid JSON", Err: err}
+		return nil, &cliInputJSONError{Path: errorPath, Reason: "invalid JSON", Err: err}
 	}
 	if _, err := dec.Token(); !errors.Is(err, io.EOF) {
-		return nil, &cliInputJSONError{Path: path, Reason: "unexpected trailing content after the JSON object"}
+		return nil, &cliInputJSONError{Path: errorPath, Reason: "unexpected trailing content after the JSON object"}
 	}
 	return pairs, nil
+}
+
+func isInlineCliInputJSON(input string) bool {
+	input = strings.TrimSpace(input)
+	input = strings.TrimPrefix(input, "file://")
+	return strings.HasPrefix(strings.TrimSpace(input), "{")
+}
+
+func cliInputJSONData(input string) ([]byte, error) {
+	inline := strings.TrimSpace(input)
+	inline = strings.TrimPrefix(inline, "file://")
+	inline = strings.TrimSpace(inline)
+	if strings.HasPrefix(inline, "{") {
+		return []byte(inline), nil
+	}
+	data, err := os.ReadFile(input)
+	if err != nil {
+		return nil, &cliInputJSONError{Path: input, Reason: "cannot read parameters file", Err: err}
+	}
+	return data, nil
 }
 
 func cliInputJSONScalar(path, key string, raw json.RawMessage) (string, error) {

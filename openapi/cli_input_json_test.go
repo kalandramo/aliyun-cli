@@ -77,6 +77,30 @@ func TestParseCliInputJSONFileScalars(t *testing.T) {
 	}, pairs)
 }
 
+func TestParseCliInputJSONInlineObject(t *testing.T) {
+	for _, input := range []string{
+		`{"InstanceType":"ecs.c7.4xlarge","Amount":1}`,
+		`file://{"InstanceType":"ecs.c7.4xlarge","Amount":1}`,
+	} {
+		pairs, err := parseCliInputJSONFile(input)
+		require.NoError(t, err)
+		assert.Equal(t, []cliInputJSONPair{
+			{Name: "InstanceType", Value: "ecs.c7.4xlarge"},
+			{Name: "Amount", Value: "1"},
+		}, pairs)
+	}
+}
+
+func TestReadCliInputJSONInlineDoesNotEchoPayload(t *testing.T) {
+	ctx := newCliInputJSONContext(t)
+	assignCliInputJSON(t, ctx, `file://{"invalid key":"secret-value"}`)
+	_, err := readCliInputJSONPairs(ctx, true)
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "inline JSON")
+	assert.NotContains(t, err.Error(), "secret-value")
+	assert.NotContains(t, err.Error(), `file://{`)
+}
+
 func TestParseCliInputJSONFileDuplicateKeyKeepsLast(t *testing.T) {
 	path := writeCliInputJSON(t, `{"InstanceName":"first","InstanceName":"second"}`)
 	pairs, err := parseCliInputJSONFile(path)
@@ -134,6 +158,20 @@ func TestInjectCliInputJSONParamsFillsUnassigned(t *testing.T) {
 	require.NoError(t, injectCliInputJSONParams(ctx))
 
 	for name, want := range map[string]string{"InstanceName": "from-file", "Tag.1.Key": "env", "DryRun": "true"} {
+		flag := ctx.UnknownFlags().Get(name)
+		require.NotNil(t, flag, "parameter %s must be injected", name)
+		got, ok := flag.GetValue()
+		assert.True(t, ok)
+		assert.Equal(t, want, got)
+	}
+}
+
+func TestInjectCliInputJSONParamsAcceptsInlineJSON(t *testing.T) {
+	ctx := newCliInputJSONContext(t)
+	assignCliInputJSON(t, ctx, `file://{"InstanceType":"ecs.c7.4xlarge","Amount":1}`)
+
+	require.NoError(t, injectCliInputJSONParams(ctx))
+	for name, want := range map[string]string{"InstanceType": "ecs.c7.4xlarge", "Amount": "1"} {
 		flag := ctx.UnknownFlags().Get(name)
 		require.NotNil(t, flag, "parameter %s must be injected", name)
 		got, ok := flag.GetValue()
