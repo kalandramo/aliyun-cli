@@ -17,5 +17,6 @@ tasks:
       IMAGE_TAG:
         sh: '{{if eq OS "windows"}}powershell -NoProfile -ExecutionPolicy Bypass -File scripts/git-version.ps1{{else}}sh scripts/git-version.sh{{end}}'
     cmds:
+      - git submodule update --init --recursive aliyun-openapi-meta
       - 'docker build --build-arg VERSION={{.IMAGE_TAG}} -t {{.IMAGE_REPO}}:{{.IMAGE_TAG}} .'
       - 'docker push {{.IMAGE_REPO}}:{{.IMAGE_TAG}}'
