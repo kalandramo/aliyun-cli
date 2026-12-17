@@ -68,30 +68,44 @@ func addOpenAPIMCPCommands(root *cobra.Command, metadata fs.FS) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	count := 0
-	productEntries := append([]canonicalmeta.ProductEntry(nil), products.Products...)
-	sort.Slice(productEntries, func(i, j int) bool {
-		return strings.ToLower(productEntries[i].Code) < strings.ToLower(productEntries[j].Code)
-	})
-	for _, product := range productEntries {
-		if product.Version == "" {
+	productByCode := make(map[string]canonicalmeta.ProductEntry, len(products.Products))
+	for _, product := range products.Products {
+		productByCode[strings.ToLower(product.Code)] = product
+	}
+	indexes := make(map[string]*canonicalmeta.VersionIndex, len(mcpDefaultProductOrder))
+	for _, code := range mcpDefaultProductOrder {
+		product, ok := productByCode[strings.ToLower(code)]
+		if !ok || product.Version == "" {
 			continue
 		}
 		index, err := repo.GetVersionIndex(product.Code, product.Version)
 		if err != nil {
 			continue
 		}
-		productCmd := &cobra.Command{Use: product.Code, Short: fmt.Sprintf("%s OpenAPI commands", product.Code)}
-		apiNames := make([]string, 0, len(index.APIs))
-		for apiName := range index.APIs {
+		indexes[strings.ToLower(product.Code)] = index
+	}
+	selected := selectMCPAPIs(indexes)
+	count := 0
+	for _, code := range mcpDefaultProductOrder {
+		product, ok := productByCode[strings.ToLower(code)]
+		if !ok {
+			continue
+		}
+		index := indexes[strings.ToLower(code)]
+		if index == nil {
+			continue
+		}
+		apiNames := make([]string, 0, len(selected[strings.ToLower(code)]))
+		for apiName := range selected[strings.ToLower(code)] {
 			apiNames = append(apiNames, apiName)
 		}
+		if len(apiNames) == 0 {
+			continue
+		}
 		sort.Strings(apiNames)
+		productCmd := &cobra.Command{Use: product.Code, Short: fmt.Sprintf("%s OpenAPI commands", product.Code)}
 		for _, apiName := range apiNames {
 			api := index.APIs[apiName]
-			if api.Deprecated {
-				continue
-			}
 			description := api.TitleOrDescription("en")
 			if description == "" {
 				description = fmt.Sprintf("Execute %s %s OpenAPI", product.Code, apiName)
@@ -110,6 +124,91 @@ func addOpenAPIMCPCommands(root *cobra.Command, metadata fs.FS) (int, error) {
 		}
 	}
 	return count, nil
+}
+
+type mcpAPICandidate struct {
+	name           string
+	importance     *float64
+	actionPriority int
+}
+
+type mcpProductCandidates struct {
+	code       string
+	candidates []mcpAPICandidate
+}
+
+func selectMCPAPIs(indexes map[string]*canonicalmeta.VersionIndex) map[string]map[string]struct{} {
+	byProduct := make([]mcpProductCandidates, 0, len(mcpDefaultProductOrder))
+	for _, code := range mcpDefaultProductOrder {
+		index := indexes[strings.ToLower(code)]
+		if index == nil {
+			continue
+		}
+		candidates := make([]mcpAPICandidate, 0, len(index.APIs))
+		for name, api := range index.APIs {
+			if api.Deprecated {
+				continue
+			}
+			var score *float64
+			if api.ImportanceScore != nil {
+				score = api.ImportanceScore.Value()
+			}
+			candidates = append(candidates, mcpAPICandidate{name: name, importance: score, actionPriority: mcpAPIActionPriority(name)})
+		}
+		sort.Slice(candidates, func(i, j int) bool {
+			left, right := candidates[i], candidates[j]
+			if (left.importance != nil) != (right.importance != nil) {
+				return left.importance != nil
+			}
+			if left.importance != nil && *left.importance != *right.importance {
+				return *left.importance > *right.importance
+			}
+			if left.actionPriority != right.actionPriority {
+				return left.actionPriority > right.actionPriority
+			}
+			return left.name < right.name
+		})
+		byProduct = append(byProduct, mcpProductCandidates{code: strings.ToLower(code), candidates: candidates})
+	}
+
+	selected := make(map[string]map[string]struct{}, len(byProduct))
+	for _, product := range byProduct {
+		selected[product.code] = make(map[string]struct{})
+	}
+	count := 0
+	for rank := 0; count < mcpMaxOpenAPITools; rank++ {
+		added := false
+		for _, product := range byProduct {
+			if rank >= len(product.candidates) {
+				continue
+			}
+			selected[product.code][product.candidates[rank].name] = struct{}{}
+			count++
+			added = true
+			if count == mcpMaxOpenAPITools {
+				break
+			}
+		}
+		if !added {
+			break
+		}
+	}
+	return selected
+}
+
+func mcpAPIActionPriority(name string) int {
+	switch {
+	case strings.HasPrefix(name, "Describe"), strings.HasPrefix(name, "Get"), strings.HasPrefix(name, "List"), strings.HasPrefix(name, "Query"):
+		return 100
+	case strings.HasPrefix(name, "Create"), strings.HasPrefix(name, "Modify"), strings.HasPrefix(name, "Update"), strings.HasPrefix(name, "Delete"), strings.HasPrefix(name, "Start"), strings.HasPrefix(name, "Stop"), strings.HasPrefix(name, "Run"), strings.HasPrefix(name, "Reboot"):
+		return 90
+	case strings.HasPrefix(name, "Add"), strings.HasPrefix(name, "Remove"), strings.HasPrefix(name, "Attach"), strings.HasPrefix(name, "Detach"), strings.HasPrefix(name, "Allocate"), strings.HasPrefix(name, "Release"), strings.HasPrefix(name, "Associate"), strings.HasPrefix(name, "Disassociate"), strings.HasPrefix(name, "Tag"), strings.HasPrefix(name, "Untag"), strings.HasPrefix(name, "Enable"), strings.HasPrefix(name, "Disable"):
+		return 80
+	case strings.HasPrefix(name, "Renew"), strings.HasPrefix(name, "Cancel"), strings.HasPrefix(name, "Set"), strings.HasPrefix(name, "Reset"), strings.HasPrefix(name, "Check"), strings.HasPrefix(name, "Validate"), strings.HasPrefix(name, "Upgrade"):
+		return 70
+	default:
+		return 50
+	}
 }
 
 func runMCPCLIInvocation(args []string) {

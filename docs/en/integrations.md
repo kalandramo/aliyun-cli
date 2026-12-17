@@ -12,7 +12,7 @@
 aliyun utils mcp stream --host 0.0.0.0 --port 8080
 ```
 
-The server exposes the `aliyun___mcp_cli` tool. Its `command-json` input is a JSON object with a `command` array containing CLI arguments. For example:
+The server registers common OpenAPI operations as individual tools, such as `aliyun___mcp_cli_ecs_DescribeRegions`, with API parameters passed through `cli-input-json`. The general `aliyun___mcp_cli_raw` tool accepts a `command-json` object containing a `command` argument array:
 
 ```json
 {
@@ -20,7 +20,7 @@ The server exposes the `aliyun___mcp_cli` tool. Its `command-json` input is a JS
 }
 ```
 
-The tool passes the arguments to the existing CLI command router. Static commands, dynamic OpenAPI commands, and installed plugins use the CLI's existing credential and argument handling. Pass each CLI argument as a separate array item.
+The default catalog curates 34 general cloud infrastructure, networking, database, container, security, and administration products, with a maximum of 1,800 OpenAPI tools. Within each product, operations with higher metadata importance are selected first. Products and operations outside this curated catalog remain available through `aliyun___mcp_cli_raw`.
 
 The Docker image starts Streamable HTTP on port 8080. Publish the port with `docker run -p 8080:8080`. For Kubernetes instructions, see [Deploy the Alibaba Cloud CLI MCP server on Kubernetes](mcp-kubernetes.md).
 

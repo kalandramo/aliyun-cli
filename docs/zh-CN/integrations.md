@@ -6,7 +6,7 @@
 
 ## 将阿里云 CLI 作为 MCP 服务
 
-`aliyun utils mcp start` 通过 stdio 启动本地 MCP 服务。MCP 提供 `aliyun___mcp_cli` 工具，输入 `command-json` 为 JSON 对象，`command` 是 CLI 参数数组。例如调用 ECS 查询接口：
+`aliyun utils mcp start` 通过 stdio 启动本地 MCP 服务。常用 OpenAPI 操作会注册为独立工具，例如 `aliyun___mcp_cli_ecs_DescribeRegions`，参数通过 `cli-input-json` 传入。通用工具 `aliyun___mcp_cli_raw` 的 `command-json` 输入为带 `command` 参数数组的 JSON 对象：
 
 ```json
 {
@@ -14,7 +14,7 @@
 }
 ```
 
-该工具把参数交给当前阿里云 CLI 进程执行，因此静态命令、动态 OpenAPI 产品/API、已安装插件及当前 CLI 配置均沿用原有行为。MCP 客户端应把每个参数作为数组中的单独字符串传入；API 参数使用 CLI 原有的 `--参数名` 形式。
+默认目录精选了 34 个通用云计算、网络、数据库、容器、安全和云管产品，最多注册 1,800 个 OpenAPI 工具；同一产品内优先保留元数据重要度较高的操作。未进入精选目录或未被选中的操作，仍可通过 `aliyun___mcp_cli_raw` 执行。
 
 需要通过 HTTP 连接时，使用 Streamable HTTP 传输：
 

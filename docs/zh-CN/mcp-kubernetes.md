@@ -128,7 +128,7 @@ kubectl -n aliyun-cli logs deployment/aliyun-cli-mcp
 kubectl -n aliyun-cli port-forward service/aliyun-cli-mcp 8080:8080
 ```
 
-然后把 MCP endpoint 设为 `http://127.0.0.1:8080/mcp`，并配置相同的 Bearer token。服务器会按默认版本元数据把每个未弃用的 OpenAPI 操作注册为独立工具，例如 `aliyun___mcp_cli_ecs_DescribeRegions`，参数通过 `cli-input-json` JSON 字符串传入：
+然后把 MCP endpoint 设为 `http://127.0.0.1:8080/mcp`，并配置相同的 Bearer token。服务器会把常用产品中未弃用的 OpenAPI 操作注册为独立工具，例如 `aliyun___mcp_cli_ecs_DescribeRegions`，参数通过 `cli-input-json` JSON 字符串传入：
 
 ```json
 {
@@ -136,6 +136,6 @@ kubectl -n aliyun-cli port-forward service/aliyun-cli-mcp 8080:8080
 }
 ```
 
-通用工具 `aliyun___mcp_cli_raw` 仍可接收原始 CLI 参数数组，用于执行其它 CLI 命令。
+默认工具目录精选 34 个通用云计算、网络、数据库、容器、安全和云管产品，最多注册 1,800 个 OpenAPI 工具，并优先选择元数据重要度较高的操作。其它产品以及未选中的操作仍可通过通用工具 `aliyun___mcp_cli_raw` 调用；该工具的 `command-json` 输入是包含 `command` 参数数组的 JSON 对象。
 
 如果镜像仓库需要登录，先为 namespace 配置 `imagePullSecret`。如果需要集群外访问，请通过 Ingress 或网关配置 TLS 和访问控制，不要直接把未加密的 MCP 端口暴露到公网。
