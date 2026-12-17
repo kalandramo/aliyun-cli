@@ -15,11 +15,15 @@ type mcpCLIInput struct {
 
 func runMCPCommand(args []string) {
 	root := newMCPRoot()
-	root.SetArgs(args)
+	root.SetArgs(mcpCommandArgs(args))
 	if err := root.Execute(); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		exit(1)
 	}
+}
+
+func mcpCommandArgs(args []string) []string {
+	return append([]string{"mcp"}, args...)
 }
 
 func newMCPRoot() *cobra.Command {

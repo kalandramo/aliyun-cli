@@ -25,7 +25,15 @@ func TestMCPRootRegistersStdioServerAndCLIAdapter(t *testing.T) {
 	start, _, err := root.Find([]string{"mcp", "start"})
 	require.NoError(t, err)
 	require.NotNil(t, start.RunE)
+	stream, _, err := root.Find([]string{"mcp", "stream"})
+	require.NoError(t, err)
+	require.NotNil(t, stream.RunE)
 	adapter, _, err := root.Find([]string{"__mcp_cli"})
 	require.NoError(t, err)
 	require.NotNil(t, adapter.Flags().Lookup("command-json"))
+}
+
+func TestMCPCommandArgsRetainCommandPath(t *testing.T) {
+	require.Equal(t, []string{"mcp", "stream", "--port", "8080"},
+		mcpCommandArgs([]string{"stream", "--port", "8080"}))
 }
