@@ -5,6 +5,8 @@ FROM m.daocloud.io/docker.io/library/golang:${GO_VERSION} AS builder
 WORKDIR /src
 ENV GOPROXY=https://goproxy.cn,direct
 COPY go.mod go.sum ./
+# aliyun-openapi-runtime 通过本地路径 replace,go mod download 解析模块图时需先读到它的 go.mod/go.sum
+COPY aliyun-openapi-runtime/go.mod aliyun-openapi-runtime/go.sum ./aliyun-openapi-runtime/
 RUN --mount=type=cache,target=/go/pkg/mod go mod download
 COPY . .
 
