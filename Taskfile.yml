@@ -2,7 +2,7 @@ version: "3"
 
 # 发布 tag 与容器镜像 tag 一一对应。
 vars:
-  IMAGE_REPO: 'msc-prd-ci-harbor.was.ink/digital-infra-ci-prd/infraverse'
+  IMAGE_REPO: 'msc-prd-ci-harbor.was.ink/digital-infra-ci-prd/aliyun-cli'
 
 tasks:
   tag:
