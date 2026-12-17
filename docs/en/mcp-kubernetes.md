@@ -128,6 +128,14 @@ To test from your workstation, forward the Service port:
 kubectl -n aliyun-cli port-forward service/aliyun-cli-mcp 8080:8080
 ```
 
-Use `http://127.0.0.1:8080/mcp` as the endpoint and configure the same bearer token in the MCP client. The `aliyun___mcp_cli` tool accepts a `command-json` object whose `command` field contains the original CLI arguments.
+Use `http://127.0.0.1:8080/mcp` as the endpoint and configure the same bearer token in the MCP client. The server registers each non-deprecated OpenAPI operation from the default-version metadata as a separate tool. For example, `aliyun___mcp_cli_ecs_DescribeRegions` accepts a JSON string in `cli-input-json`:
+
+```json
+{
+  "cli-input-json": "{\"RegionId\":\"cn-hangzhou\"}"
+}
+```
+
+The general `aliyun___mcp_cli_raw` tool remains available for other CLI commands and accepts the original CLI argument array.
 
 If the image repository requires authentication, create an `imagePullSecret` in the namespace and reference it from the Pod spec. For access from outside the cluster, configure TLS and access control through an Ingress or gateway. Do not expose the unauthenticated MCP port directly to the public internet.

@@ -71,8 +71,12 @@ var (
 )
 
 func Main(args []string) {
-	if len(args) > 0 && args[0] == "__mcp_cli" {
+	if len(args) > 0 && args[0] == "__mcp_cli_raw" {
 		runMCPCLIInvocation(args[1:])
+		return
+	}
+	if len(args) > 0 && args[0] == "__mcp_cli" {
+		Main(args[1:])
 		return
 	}
 	if len(args) >= 2 && args[0] == "utils" && args[1] == "mcp" {
