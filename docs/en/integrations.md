@@ -22,6 +22,17 @@ The server registers common OpenAPI operations as individual tools, such as `ali
 
 The default catalog curates 34 general cloud infrastructure, networking, database, container, security, and administration products, with a maximum of 1,800 OpenAPI tools. Within each product, operations with higher metadata importance are selected first. Products and operations outside this curated catalog remain available through `aliyun___mcp_cli_raw`.
 
+Use the dedicated `aliyun___mcp_price` tool for BSS pricing. Select a step with `mode` and pass the BssOpenApi parameter object in `parameters-json`. Supported modes are `products`, `commodities`, `price-entities`, `sku-list`, `pricing-modules`, `subscription`, and `pay-as-you-go`. For example, start with the product catalog:
+
+```json
+{
+  "mode": "products",
+  "parameters-json": "{\"PageNum\":1,\"PageSize\":20}"
+}
+```
+
+Use the returned product code to look up commodities, price entities, and pricing modules, then call `subscription` or `pay-as-you-go` according to the billing model to get an account-specific quote. `sku-list` returns catalog prices, which are not the same as an account-discounted quote. `price-entities` omits potentially large factor-value enumerations by default; set `include-factor-values` only when the full enumeration is needed. Supply parameter names and structures from the corresponding API. For resource details, use each product's resource APIs; add a cross-product aggregation tool only when unified inventory is needed.
+
 The Docker image starts Streamable HTTP on port 8080. Publish the port with `docker run -p 8080:8080`. For Kubernetes instructions, see [Deploy the Alibaba Cloud CLI MCP server on Kubernetes](mcp-kubernetes.md).
 
 The MCP proxy exposes discovered Alibaba Cloud API MCP servers through one local endpoint. It uses MCP OAuth by default. Add `--skip-mcp-oauth` to authenticate with credentials from your CLI configuration.

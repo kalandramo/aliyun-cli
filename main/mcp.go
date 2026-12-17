@@ -50,6 +50,15 @@ func newMCPRootWithMetadata(metadata fs.FS) (*cobra.Command, error) {
 	tool := &cobra.Command{Use: "__mcp_cli_raw", Short: "Run any Aliyun CLI command", RunE: func(*cobra.Command, []string) error { return nil }}
 	tool.Flags().String("command-json", "", "JSON array of aliyun CLI arguments")
 	root.AddCommand(tool)
+	pricing := &cobra.Command{
+		Use:   "__mcp_price",
+		Short: "Query Alibaba Cloud catalog or account-specific prices",
+		RunE:  func(*cobra.Command, []string) error { return nil },
+	}
+	pricing.Flags().String("mode", "", "Pricing step: products, commodities, price-entities, sku-list, pricing-modules, subscription, or pay-as-you-go")
+	pricing.Flags().String("parameters-json", "", "JSON object of BssOpenApi parameters; nested objects and arrays are supported")
+	pricing.Flags().Bool("include-factor-values", false, "Include every price-factor value; use only when you need the full enumeration")
+	root.AddCommand(pricing)
 	apiRoot := &cobra.Command{Use: "__mcp_cli", Short: "Aliyun OpenAPI commands"}
 	root.AddCommand(apiRoot)
 	count, err := addOpenAPIMCPCommands(apiRoot, metadata)

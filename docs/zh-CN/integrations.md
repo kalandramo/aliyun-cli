@@ -16,6 +16,17 @@
 
 默认目录精选了 34 个通用云计算、网络、数据库、容器、安全和云管产品，最多注册 1,800 个 OpenAPI 工具；同一产品内优先保留元数据重要度较高的操作。未进入精选目录或未被选中的操作，仍可通过 `aliyun___mcp_cli_raw` 执行。
 
+询价使用专用工具 `aliyun___mcp_price`，通过 `mode` 选择步骤，并在 `parameters-json` 中传入 BssOpenApi 参数对象。支持 `products`、`commodities`、`price-entities`、`sku-list`、`pricing-modules`、`subscription` 和 `pay-as-you-go`。例如先查询产品目录：
+
+```json
+{
+  "mode": "products",
+  "parameters-json": "{\"PageNum\":1,\"PageSize\":20}"
+}
+```
+
+根据返回的产品码继续查商品、价格实体和计价模块，再按商品的计费方式调用 `subscription` 或 `pay-as-you-go` 获取账号适用的询价结果。`sku-list` 返回 SKU 目录价，不等同于账号折后价。`price-entities` 默认省略可能很大的价格因子枚举；确实需要完整枚举时才设置 `include-factor-values`。参数字段须按对应 API 的名称和结构填写。资源详情仍通过各产品自己的资源查询 API 获取；只有需要统一跨产品盘点时，才需要额外设计聚合工具。
+
 需要通过 HTTP 连接时，使用 Streamable HTTP 传输：
 
 ```sh

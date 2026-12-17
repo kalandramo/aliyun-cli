@@ -75,6 +75,10 @@ func Main(args []string) {
 		runMCPCLIInvocation(args[1:])
 		return
 	}
+	if len(args) > 0 && args[0] == "__mcp_price" {
+		runMCPPricingInvocation(args[1:])
+		return
+	}
 	if len(args) > 0 && args[0] == "__mcp_cli" {
 		Main(args[1:])
 		return
