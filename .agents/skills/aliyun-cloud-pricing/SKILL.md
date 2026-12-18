@@ -5,7 +5,7 @@ description: Use connected Aliyun BSS pricing MCP tools to discover products, in
 
 # Aliyun Cloud Pricing
 
-Use an Aliyun BSS pricing tool exposed by the current workspace's connected MCP servers. Discover the registered tool and follow its input schema; the skill can be installed even when the MCP server is not available in the installation environment. If no suitable tool is registered at runtime, explain that the MCP connection must be configured for the workspace before making live queries.
+Use the Aliyun MCP tools exposed by the current workspace. First inspect the available tool list for a product-specific price API or the dedicated BSS pricing tool, then follow that tool's input schema. The skill can be installed even when the MCP server is not available in the installation environment. Do not conclude that an API is unavailable just because it has no individually registered MCP tool.
 
 Choose the quote API that matches the transaction. BSS pricing is suitable for catalog and general account quote workflows. For changing an existing resource, prefer that product's own price or resize API when available; a generic BSS quote may not model resource-specific upgrade semantics.
 
@@ -37,10 +37,10 @@ For an unfamiliar product, follow this sequence:
 
 For an existing Tair (Redis-compatible) instance, use the product API `R-kvstore DescribePrice` to estimate a configuration change. For a prepaid resize, pass `OrderType=Upgrade`, the existing `InstanceId`, its `RegionId`, and the desired configuration. For a cloud-native cluster, set `ShardCount` to the target shard count (for example, 64 when resizing to 64 shards). Check the current instance's `InstanceClass`, charge type, and other required dimensions before quoting.
 
-`Quantity` means the number of instances being purchased; it is not the shard count. Do not use it to represent a 32-to-64 shard resize. If the dedicated `r-kvstore DescribePrice` MCP tool is not exposed, call it through the connected Aliyun CLI MCP tool using its schema. If neither path is available, report the limitation instead of substituting a BSS quote or multiplying a catalog unit price. Treat the console's pre-submit resize price as the final confirmation.
+`Quantity` means the number of instances being purchased; it is not the shard count. Do not use it to represent a 32-to-64 shard resize. If `R-kvstore DescribePrice` is not individually exposed, check for the generic Aliyun CLI MCP tool (currently `aliyun___mcp_cli`) and call it through its `command-json` argument. First use that tool's help/schema path to confirm the exact API flags, then invoke `R-kvstore DescribePrice` with the required parameters. Only report the API as unavailable when neither a dedicated product tool nor the generic CLI MCP tool is registered. If an API call fails, report the exact error and do not substitute a BSS quote or multiply a catalog unit price as if it were an official resize quote. Treat the console's pre-submit resize price as the final confirmation.
 
 Do not guess product codes, commodity codes, price entity codes, module codes, or required dimensions. If a value is not discoverable from the API response, consult the corresponding API schema or ask for the missing configuration. Paginate discovery APIs rather than assuming the first page is complete.
 
 Report the currency, region, billing model, period, quantity, configuration, and returned original and discounted amounts when available. Clearly label catalog prices separately from account-specific quotes. Do not apply a guessed contract discount or present extrapolated monthly/yearly totals as returned API values.
 
-For resource information, call the relevant product's describe/list APIs. Add cross-product inventory aggregation only when the user needs a unified account-wide inventory with shared filtering or pagination; ordinary product resource queries do not require aggregation.\n
+For resource information, call the relevant product's describe/list APIs. Add cross-product inventory aggregation only when the user needs a unified account-wide inventory with shared filtering or pagination; ordinary product resource queries do not require aggregation.
