@@ -16,7 +16,7 @@ require (
 	github.com/droundy/goopt v0.0.0-20220217183150-48d6390ad4d1
 	github.com/gogo/protobuf v1.3.2
 	github.com/jmespath/go-jmespath v0.4.0
-	github.com/kalandramo/bald/cobramcp v0.6.0
+	github.com/kalandramo/bald/cobramcp v0.7.1
 	github.com/klauspost/compress v1.20.2
 	github.com/spf13/cobra v1.10.2
 	github.com/stretchr/testify v1.12.1
@@ -46,7 +46,7 @@ require (
 	github.com/gorilla/websocket v1.5.4-0.20250319132907-e064f32e3674 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
 	github.com/json-iterator/go v1.1.12 // indirect
-	github.com/kalandramo/bald v0.82.0 // indirect
+	github.com/kalandramo/bald v0.84.0 // indirect
 	github.com/kr/pretty v0.3.1 // indirect
 	github.com/kr/text v0.2.0 // indirect
 	github.com/mark3labs/mcp-go v1.1.0 // indirect

@@ -130,7 +130,7 @@ func parseMCPPricingInvocation(args []string) (mcpPricingRequest, []string, erro
 		return mcpPricingRequest{}, nil, fmt.Errorf("--parameters-json must contain at least one API parameter")
 	}
 
-	cliArgs := []string{"bssopenapi", action, "--output=json"}
+	cliArgs := []string{"bssopenapi", action, "--cli-output=json"}
 	for _, key := range sortedMapKeys(request.Parameters) {
 		if err := appendMCPPricingParameter(&cliArgs, key, request.Parameters[key]); err != nil {
 			return mcpPricingRequest{}, nil, err

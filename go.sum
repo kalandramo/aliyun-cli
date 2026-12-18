@@ -135,8 +135,12 @@ github.com/json-iterator/go v1.1.12/go.mod h1:e30LSqwooZae/UwlEbR2852Gd8hjQvJoHm
 github.com/jtolds/gls v4.20.0+incompatible/go.mod h1:QJZ7F/aHp+rZTRtaJ1ow/lLfFfVYBRgL+9YlvaHOwJU=
 github.com/kalandramo/bald v0.82.0 h1:CuA1sfzgV3HgRRC4wFgL5KA2nILafLkWhy6+LC2+k3g=
 github.com/kalandramo/bald v0.82.0/go.mod h1:dBZCcN9US+WscY7d2uMgqc42efXnwFbYcnNQIaHqU1I=
+github.com/kalandramo/bald v0.84.0 h1:7OkkDKHqJRPkfDwIXQIksjqvruLX71pg5FHVE709itc=
+github.com/kalandramo/bald v0.84.0/go.mod h1:5IjTjSz4I6IRIdN4e0xor90CwgCseXigWVKu6073TBk=
 github.com/kalandramo/bald/cobramcp v0.6.0 h1:zQgOtv7RR9zkXQSzLZ2QUC1maTsAb7X4iiQbyVJB/7Y=
 github.com/kalandramo/bald/cobramcp v0.6.0/go.mod h1:7pwtZNHJCisFEk6MH4p7pBGR8FM/Ixa2OcIWYDndAzE=
+github.com/kalandramo/bald/cobramcp v0.7.1 h1:FqdYmTvsyHnmks3BSXOVdsbv+zFKrTiOuCnpBQvFo3U=
+github.com/kalandramo/bald/cobramcp v0.7.1/go.mod h1:8mgOmWT+4sDbmCiAVXuHxQjhTR4tr1xzCRJyyerj4Bk=
 github.com/kisielk/errcheck v1.5.0/go.mod h1:pFxgyoBC7bSaBwPgfKdkLd5X25qrDl4LWUI2bnpBCr8=
 github.com/kisielk/gotool v1.0.0/go.mod h1:XhKaO+MFFWcvkIS/tQcRk01m1F5IRFswLeQ+oQHNcck=
 github.com/klauspost/compress v1.15.9/go.mod h1:PhcZ0MbTNciWF3rruxRgKxI5NkcHHrHUDtV4Yw2GlzU=

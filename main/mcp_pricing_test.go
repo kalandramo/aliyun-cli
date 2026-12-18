@@ -24,7 +24,7 @@ func TestParseMCPPricingInvocationFlattensNestedParameters(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []string{
-		"bssopenapi", "GetSubscriptionPrice", "--output=json",
+		"bssopenapi", "GetSubscriptionPrice", "--cli-output=json",
 		"--CommodityCode=rds",
 		"--ModuleList.1.Config.InstanceType=db.mysql.s3.large",
 		"--ModuleList.1.Config.Region=cn-shenzhen",
