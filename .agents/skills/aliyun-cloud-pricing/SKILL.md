@@ -1,15 +1,17 @@
 ---
 name: aliyun-cloud-pricing
-description: Use connected Aliyun BSS pricing MCP tools to discover products, inspect pricing factors, and retrieve catalog or account-specific quotes. Apply when estimating Alibaba Cloud costs or comparing product prices.
+description: Guide Aliyun pricing workflows, prepare quote requests, analyze supplied billing data, and use connected MCP tools for live catalog or account-specific prices when available. Apply when estimating Alibaba Cloud costs or comparing product prices.
 ---
 
 # Aliyun Cloud Pricing
 
-Use the Aliyun MCP tools exposed by the current workspace. First inspect the available tool list for a product-specific price API or the dedicated BSS pricing tool, then follow that tool's input schema. The skill can be installed even when the MCP server is not available in the installation environment. Do not conclude that an API is unavailable just because it has no individually registered MCP tool.
+This skill has live and offline modes. Live mode uses Aliyun MCP tools exposed by the current workspace: inspect the available tool list for a product-specific API, the generic CLI tool, or the dedicated BSS pricing tool, then follow its input schema. MCP availability is optional for installing or loading this skill.
+
+When no suitable MCP tool is connected, continue in offline mode: help identify the right API and required inputs from available schemas or user-provided data, prepare a request payload, and analyze supplied invoices or quotes with assumptions labeled. Never claim to have executed a live query or returned an official price in offline mode. State which MCP call remains to be run when live verification is needed. Do not conclude that an API is unavailable just because it has no individually registered MCP tool; first check for the generic CLI MCP tool.
 
 Choose the quote API that matches the transaction. BSS pricing is suitable for catalog and general account quote workflows. For changing an existing resource, prefer that product's own price or resize API when available; a generic BSS quote may not model resource-specific upgrade semantics.
 
-The pricing tool supports these BssOpenApi modes when exposed by the connected server:
+When the dedicated BSS pricing tool is connected, it supports these BssOpenApi modes:
 
 | mode | API action | Purpose |
 |---|---|---|
@@ -23,7 +25,7 @@ The pricing tool supports these BssOpenApi modes when exposed by the connected s
 
 Pass API parameters as a JSON object using the field defined by the connected tool's schema. Nested objects and arrays are supported when the schema allows them. Use exact, case-sensitive field names and structures from the API schema. Do not convert the JSON to command-line flags yourself; the connected MCP service owns request translation and execution.
 
-The MCP service is remote or workspace-provided. Do not require a local `aliyun` executable or local Aliyun credentials for this skill. Account-specific quotes require credentials configured wherever that MCP service runs; never ask the user to expose secrets in chat.
+The MCP service is remote or workspace-provided. A local Aliyun CLI, Python/Node SDK, virtual environment, package installation, network access, or Aliyun credentials are not prerequisites for installing or using the offline mode of this skill. Do not try to install a local SDK as a fallback for an unavailable MCP connection. Live account-specific quotes require credentials configured wherever the MCP service runs; never ask the user to expose secrets in chat.
 
 For an unfamiliar product, follow this sequence:
 
@@ -37,7 +39,7 @@ For an unfamiliar product, follow this sequence:
 
 For an existing Tair (Redis-compatible) instance, use the product API `R-kvstore DescribePrice` to estimate a configuration change. For a prepaid resize, pass `OrderType=Upgrade`, the existing `InstanceId`, its `RegionId`, and the desired configuration. For a cloud-native cluster, set `ShardCount` to the target shard count (for example, 64 when resizing to 64 shards). Check the current instance's `InstanceClass`, charge type, and other required dimensions before quoting.
 
-`Quantity` means the number of instances being purchased; it is not the shard count. Do not use it to represent a 32-to-64 shard resize. If `R-kvstore DescribePrice` is not individually exposed, check for the generic Aliyun CLI MCP tool (currently `aliyun___mcp_cli`) and call it through its `command-json` argument. First use that tool's help/schema path to confirm the exact API flags, then invoke `R-kvstore DescribePrice` with the required parameters. Only report the API as unavailable when neither a dedicated product tool nor the generic CLI MCP tool is registered. If an API call fails, report the exact error and do not substitute a BSS quote or multiply a catalog unit price as if it were an official resize quote. Treat the console's pre-submit resize price as the final confirmation.
+`Quantity` means the number of instances being purchased; it is not the shard count. Do not use it to represent a 32-to-64 shard resize. If `R-kvstore DescribePrice` is not individually exposed, check for the generic Aliyun CLI MCP tool (currently `aliyun___mcp_cli`) and call it through its `command-json` argument. First use that tool's help/schema path to confirm the exact API flags, then invoke `R-kvstore DescribePrice` with the required parameters. If neither MCP path is connected, continue offline: prepare the required request fields from available information and clearly say the live quote still needs to be run. If an API call fails, report the exact error and do not substitute a BSS quote or multiply a catalog unit price as if it were an official resize quote. You may calculate an explicitly labeled estimate from a user-provided bill, but state the linear-pricing and time-proration assumptions. Treat the console's pre-submit resize price as the final confirmation.
 
 Do not guess product codes, commodity codes, price entity codes, module codes, or required dimensions. If a value is not discoverable from the API response, consult the corresponding API schema or ask for the missing configuration. Paginate discovery APIs rather than assuming the first page is complete.
 
